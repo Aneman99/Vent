@@ -83,8 +83,19 @@ window.postVent = async function(){
   loadVents()
 }
 
+let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
+
 window.hug = async function(id, currentHugs){
-  await supabase.from('vents').update({ hugs: (currentHugs||0) + 1 }).eq('id', id)
+  let alreadyLiked = likedIds.includes(id)
+  let newCount = alreadyLiked ? (currentHugs||0) - 1 : (currentHugs||0) + 1
+  if(newCount < 0) newCount = 0
+  if(alreadyLiked){
+    likedIds = likedIds.filter(x=>x!==id)
+  } else {
+    likedIds.push(id)
+  }
+  localStorage.setItem('likedVents', JSON.stringify(likedIds))
+  await supabase.from('vents').update({ hugs: newCount }).eq('id', id)
   loadVents()
 }
 
