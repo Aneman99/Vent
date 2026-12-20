@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vent - Let It Out</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,Arial}
+  body{background:#0f0f1a;color:#fff;margin:0;padding:20px}
+  h1{text-align:center;margin-bottom:0}
+  .sub{text-align:center;color:#aaa;margin-top:5px}
+  .box{background:#1c1c2e;padding:16px;border-radius:16px;max-width:600px;margin:20px auto}
+  textarea{width:100%;height:110px;background:#2a2a40;color:#fff;border:none;border-radius:12px;padding:12px;font-size:16px;resize:none;outline:none}
+  .moods{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+  .moods button{background:#2a2a40;border:2px solid transparent;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer}
+  .moods button.active{border-color:#ff6b9d;background:#3a2a3a}
+  .postBtn{width:100%;background:#ff6b9d;border:none;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
+  .vent{background:#1c1c2e;padding:16px;border-radius:16px;max-width:600px;margin:12px auto}
+  .meta{font-size:12px;color:#aaa;display:flex;justify-content:space-between}
+  .support{background:#2a2a40;border:none;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:10px}
+  .anon{font-size:12px;color:#ff9ec0}
+</style>
+</head>
+<body>
+
+<h1>🫂 Vent</h1>
+<p class="sub">No names. No judgement. Just let it out.</p>
+
+<div class="box">
+  <textarea id="ventText" placeholder="What's on your mind? Vent it out here..."></textarea>
+  <div class="moods" id="moods">
+    <button data-mood="😡 Angry">😡 Angry</button>
+    <button data-mood="😢 Sad">😢 Sad</button>
+    <button data-mood="😰 Anxious">😰 Anxious</button>
+    <button data-mood="😤 Stressed">😤 Stressed</button>
+    <button data-mood="❤️ Love">❤️ Love</button>
+    <button data-mood="😐 Meh">😐 Meh</button>
+  </div>
+  <button class="postBtn" onclick="postVent()">Post Anonymously</button>
+  <p id="status" style="font-size:12px;color:#888;text-align:center">Connecting...</p>
+</div>
+
+<div id="wall"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'
+
+const supabase = createClient(
+  'https://xnchxsbxodoxvxmcsaaa.supabase.co',
+  'sb_publishable_gFk2Ck7UUk9ziCybHSbrzw_GueSJJz_'
+)
+
+let selectedMood = "😐 Meh"
+let vents = []
+
+document.querySelectorAll('#moods button').forEach(btn=>{
+  btn.onclick = ()=>{
+    document.querySelectorAll('#moods button').forEach(b=>b.classList.remove('active'))
+    btn.classList.add('active')
+    selectedMood = btn.dataset.mood
+  }
+})
+
+window.postVent = async function(){
+  let text = document.getElementById('ventText').value.trim()
+  if(!text) return alert("Write something first")
+  document.getElementById('status').innerText = "Posting..."
+  const { error } = await supabase.from('vents').insert([{ text, mood: selectedMood }])
+  if(error){ alert("Error: " + error.message); return }
+  document.getElementById('ventText').value = ""
+  loadVents()
+}
+
+window.hug = async function(id, currentHugs){
+  await supabase.from('vents').update({ hugs: currentHugs + 1 }).eq('id', id)
+  loadVents()
+}
+
+async function loadVents(){
+  const { data, error } = await supabase.from('vents').select('*').order('created_at', {ascending:false})
+  if(error){ document.getElementById('status').innerText = "Error: " + error.message; return }
+  vents = data || []
+  document.getElementById('status').innerText = vents.length + " vents - live for everyone"
+  let wall = document.getElementById('wall')
+  if(vents.length===0){ wall.innerHTML = "<p style='text-align:center;color:#888'>No vents yet. Be the first to let it out.</p>"; return }
+  wall.innerHTML = vents.map(v=>`
+    <div class="vent">
+      <div class="meta"><span class="anon">Anonymous • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
+      <p>${v.text.replace(/</g,'&lt;')}</p>
+      <button class="support" onclick="hug(${v.id}, ${v.hugs})">🫂 Send Support (${v.hugs})</button>
+    </div>
+  `).join('')
+}
+loadVents()
+setInterval(loadVents, 5000)
+</script>
+</body>
+</html>
