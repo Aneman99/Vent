@@ -17,8 +17,14 @@
   .postBtn{width:100%;background:#ff6b9d;border:none;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;cursor:pointer}
   .vent{background:#1c1c2e;padding:16px;border-radius:16px;max-width:600px;margin:12px auto}
   .meta{font-size:12px;color:#aaa;display:flex;justify-content:space-between}
-  .support{background:#2a2a40;border:none;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:10px}
+  .support{background:#2a2a40;border:none;color:#fff;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:10px;margin-right:6px}
   .anon{font-size:12px;color:#ff9ec0}
+  .delBtn{background:#3a1a1a;border:none;color:#ff8a8a;padding:8px 14px;border-radius:20px;cursor:pointer;margin-top:10px}
+  .commentBox{display:none;margin-top:12px;border-top:1px solid #333;padding-top:10px}
+  .commentBox.open{display:block}
+  .commentInput{width:100%;background:#2a2a40;color:#fff;border:none;border-radius:10px;padding:10px;font-size:14px;outline:none}
+  .comment{font-size:14px;background:#2a2a40;padding:8px 10px;border-radius:10px;margin:6px 0;color:#ddd}
+  .comment small{color:#888;display:block;font-size:11px}
 </style>
 </head>
 <body>
@@ -52,6 +58,8 @@ const supabase = createClient(
 
 let selectedMood = "😐 Meh"
 let vents = []
+let commentsCache = {}
+let myVentIds = JSON.parse(localStorage.getItem('myVents') || '[]')
 
 document.querySelectorAll('#moods button').forEach(btn=>{
   btn.onclick = ()=>{
@@ -65,15 +73,54 @@ window.postVent = async function(){
   let text = document.getElementById('ventText').value.trim()
   if(!text) return alert("Write something first")
   document.getElementById('status').innerText = "Posting..."
-  const { error } = await supabase.from('vents').insert([{ text, mood: selectedMood }])
+  const { data, error } = await supabase.from('vents').insert([{ text, mood: selectedMood }]).select().single()
   if(error){ alert("Error: " + error.message); return }
+  if(data){
+    myVentIds.push(data.id)
+    localStorage.setItem('myVents', JSON.stringify(myVentIds))
+  }
   document.getElementById('ventText').value = ""
   loadVents()
 }
 
 window.hug = async function(id, currentHugs){
-  await supabase.from('vents').update({ hugs: currentHugs + 1 }).eq('id', id)
+  await supabase.from('vents').update({ hugs: (currentHugs||0) + 1 }).eq('id', id)
   loadVents()
+}
+
+window.deleteVent = async function(id){
+  if(!confirm("Delete your vent?")) return
+  await supabase.from('vent_comments').delete().eq('vent_id', id)
+  const { error } = await supabase.from('vents').delete().eq('id', id)
+  if(error){ alert("Error: " + error.message); return }
+  myVentIds = myVentIds.filter(x=>x!==id)
+  localStorage.setItem('myVents', JSON.stringify(myVentIds))
+  loadVents()
+}
+
+window.toggleComments = async function(id){
+  let box = document.getElementById('comments-'+id)
+  box.classList.toggle('open')
+  if(box.classList.contains('open')) await loadComments(id)
+}
+
+window.loadComments = async function(ventId){
+  const { data } = await supabase.from('vent_comments').select('*').eq('vent_id', ventId).order('created_at',{ascending:true})
+  commentsCache[ventId] = data || []
+  let list = document.getElementById('commentList-'+ventId)
+  if(list) list.innerHTML = (data||[]).map(c=>`<div class="comment">${c.text.replace(/</g,'&lt;')}<small>${new Date(c.created_at).toLocaleString()}</small></div>`).join('') || "<p style='color:#888;font-size:13px'>No comments yet. Be kind.</p>"
+  let btn = document.getElementById('commentBtn-'+ventId)
+  if(btn) btn.innerText = `💬 Comments (${(data||[]).length})`
+}
+
+window.postComment = async function(ventId){
+  let input = document.getElementById('commentInput-'+ventId)
+  let text = input.value.trim()
+  if(!text) return
+  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text }])
+  if(error){ alert("Error: " + error.message); return }
+  input.value = ""
+  loadComments(ventId)
 }
 
 async function loadVents(){
@@ -87,9 +134,18 @@ async function loadVents(){
     <div class="vent">
       <div class="meta"><span class="anon">Anonymous • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
       <p>${v.text.replace(/</g,'&lt;')}</p>
-      <button class="support" onclick="hug(${v.id}, ${v.hugs})">🫂 Send Support (${v.hugs})</button>
+      <button class="support" onclick="hug(${v.id}, ${v.hugs||0})">❤️ Like (${v.hugs||0})</button>
+      <button class="support" id="commentBtn-${v.id}" onclick="toggleComments(${v.id})">💬 Comments</button>
+      ${myVentIds.includes(v.id) ? `<button class="delBtn" onclick="deleteVent(${v.id})">🗑️ Delete Mine</button>` : ''}
+      <div class="commentBox" id="comments-${v.id}">
+        <div id="commentList-${v.id}"></div>
+        <input class="commentInput" id="commentInput-${v.id}" placeholder="Write a kind reply..." onkeydown="if(event.key==='Enter') postComment(${v.id})">
+        <button class="support" onclick="postComment(${v.id})">Send Reply</button>
+      </div>
     </div>
   `).join('')
+  // load comment counts
+  for(let v of vents) loadComments(v.id)
 }
 loadVents()
 setInterval(loadVents, 5000)
