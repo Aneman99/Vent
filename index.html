@@ -121,6 +121,23 @@ let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
 let likedCommentIds = JSON.parse(localStorage.getItem('likedComments') || '[]')
 let lastSeen = JSON.parse(localStorage.getItem('lastSeen') || '{}')
 
+// --- ANONYMOUS NUMBER: SAME PERSON = SAME NUMBER ---
+let myAnonName = localStorage.getItem('myAnonName') || ''
+async function ensureMyAnon(){
+  if(myAnonName) return myAnonName
+  // Find highest Anonymous number already used in both tables, then +1
+  let maxNum = 0
+  const { data: v1 } = await supabase.from('vents').select('anon_name')
+  const { data: v2 } = await supabase.from('vent_comments').select('anon_name')
+  ;[...(v1||[]), ...(v2||[])].forEach(r=>{
+    let m = /Anonymous(\d+)/.exec(r.anon_name || '')
+    if(m) maxNum = Math.max(maxNum, parseInt(m[1]))
+  })
+  myAnonName = 'Anonymous' + (maxNum + 1)
+  localStorage.setItem('myAnonName', myAnonName)
+  return myAnonName
+}
+
 document.querySelectorAll('#moods button').forEach(btn=>{
   btn.onclick = ()=>{
     document.querySelectorAll('#moods button').forEach(b=>b.classList.remove('active'))
@@ -138,7 +155,8 @@ window.postVent = async function(){
   let text = document.getElementById('ventText').value.trim()
   if(!text) return alert("Write something first")
   document.getElementById('status').innerText = "Posting..."
-  const { data, error } = await supabase.from('vents').insert([{ text, mood: selectedMood }]).select().single()
+  const anon = await ensureMyAnon()
+  const { data, error } = await supabase.from('vents').insert([{ text, mood: selectedMood, anon_name: anon }]).select().single()
   if(error){ alert("Error: " + error.message); return }
   if(data){ myVentIds.push(data.id); localStorage.setItem('myVents', JSON.stringify(myVentIds)) }
   document.getElementById('ventText').value = ""
@@ -174,7 +192,8 @@ window.postReply = async function(ventId, parentId){
   let input = document.getElementById('replyInput-'+parentId)
   let text = input.value.trim()
   if(!text) return
-  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: parentId }])
+  const anon = await ensureMyAnon()
+  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: parentId, anon_name: anon }])
   if(error){ alert("Error: " + error.message + " - Did you run the SQL to add parent_id?"); return }
   input.value = ""
   loadComments(ventId)
@@ -200,7 +219,7 @@ function renderComments(ventId){
   let top = data.filter(c=>!c.parent_id)
   let replies = data.filter(c=>c.parent_id)
   function commentHTML(c, isReply){
-    return `<div class="comment ${isReply?'reply':''}">${isReply?'↩️ ':''}${escapeHtml(c.text)}
+    return `<div class="comment ${isReply?'reply':''}"><div class="anon" style="font-size:12px;color:#5a8a6a;font-weight:700">${escapeHtml(c.anon_name || 'Anonymous')}</div>${isReply?'↩️ ':''}${escapeHtml(c.text)}
       <small>${new Date(c.created_at).toLocaleString()}</small>
       <div class="cActions">
         <button class="cBtn ${likedCommentIds.includes(c.id)?'liked':''}" onclick="hugComment(${c.id}, ${ventId}, ${c.hugs||0})">❤️ ${c.hugs||0}</button>
@@ -219,7 +238,8 @@ window.postComment = async function(ventId){
   let input = document.getElementById('commentInput-'+ventId)
   let text = input.value.trim()
   if(!text) return
-  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: null }])
+  const anon = await ensureMyAnon()
+  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: null, anon_name: anon }])
   if(error){ alert("Error: " + error.message); return }
   input.value = ""
   loadComments(ventId)
@@ -278,7 +298,7 @@ async function loadVents(){
   if(vents.length===0){ wall.innerHTML = "<p style='text-align:center;color:#888'>No vents yet. Be the first to let it out.</p>"; return }
   wall.innerHTML = vents.map(v=>`
     <div class="vent">
-      <div class="meta"><span class="anon">Anonymous • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
+      <div class="meta"><span class="anon">${escapeHtml(v.anon_name || 'Anonymous')} • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
       <p>${escapeHtml(v.text)}</p>
       <button class="support ${likedIds.includes(v.id)?'liked':''}" onclick="hug(${v.id}, ${v.hugs||0})">❤️ Send Hug (${v.hugs||0})</button>
       <button class="support" id="commentBtn-${v.id}" onclick="toggleComments(${v.id})">💬 Comments</button>
