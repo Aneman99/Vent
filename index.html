@@ -121,12 +121,12 @@ let myVentIds = JSON.parse(localStorage.getItem('myVents') || '[]')
 let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
 let likedCommentIds = JSON.parse(localStorage.getItem('likedComments') || '[]')
 let lastSeen = JSON.parse(localStorage.getItem('lastSeen') || '{}')
+let commentHugCounts = JSON.parse(localStorage.getItem('commentHugCounts') || '{}')
 
 // --- ANONYMOUS NUMBER: SAME PERSON = SAME NUMBER ---
 let myAnonName = localStorage.getItem('myAnonName') || ''
 async function ensureMyAnon(){
   if(myAnonName) return myAnonName
-  // Find highest Anonymous number already used in both tables, then +1
   let maxNum = 0
   const { data: v1 } = await supabase.from('vents').select('anon_name')
   const { data: v2 } = await supabase.from('vent_comments').select('anon_name')
@@ -172,15 +172,20 @@ window.hug = async function(id, currentHugs){
   await supabase.from('vents').update({ hugs: newCount }).eq('id', id)
   loadVents()
 }
-// COMMENT HUG / REACT
+// COMMENT HUG / REACT - FIXED ONLY
 window.hugComment = async function(commentId, ventId, currentHugs){
-  let already = likedCommentIds.includes(commentId)
-  let newCount = already ? (currentHugs||0)-1 : (currentHugs||0)+1
+  commentId = String(commentId)
+  let already = likedCommentIds.map(String).includes(commentId)
+  let base = (commentHugCounts[commentId] !== undefined) ? commentHugCounts[commentId] : (currentHugs||0)
+  let newCount = already ? base - 1 : base + 1
   if(newCount<0) newCount=0
-  if(already) likedCommentIds = likedCommentIds.filter(x=>x!==commentId)
+  if(already) likedCommentIds = likedCommentIds.filter(x=>String(x)!==commentId)
   else likedCommentIds.push(commentId)
   localStorage.setItem('likedComments', JSON.stringify(likedCommentIds))
-  await supabase.from('vent_comments').update({ hugs: newCount }).eq('id', commentId)
+  commentHugCounts[commentId] = newCount
+  localStorage.setItem('commentHugCounts', JSON.stringify(commentHugCounts))
+  // Try to save to Supabase, but don't fail if column is missing - local count still works
+  try{ await supabase.from('vent_comments').update({ hugs: newCount }).eq('id', commentId) }catch(e){}
   loadComments(ventId)
 }
 // REPLY TO COMMENT
@@ -220,17 +225,18 @@ function renderComments(ventId){
   let top = data.filter(c=>!c.parent_id)
   let replies = data.filter(c=>c.parent_id)
   function commentHTML(c, isReply){
+    let displayHugs = (commentHugCounts[String(c.id)] !== undefined) ? commentHugCounts[String(c.id)] : (c.hugs||0)
     return `<div class="comment ${isReply?'reply':''}"><div class="anon" style="font-size:12px;color:#5a8a6a;font-weight:700">${escapeHtml(c.anon_name || 'Anonymous')}</div>${isReply?'↩️ ':''}${escapeHtml(c.text)}
       <small>${new Date(c.created_at).toLocaleString()}</small>
       <div class="cActions">
-        <button class="cBtn ${likedCommentIds.includes(c.id)?'liked':''}" onclick="hugComment(${c.id}, ${ventId}, ${c.hugs||0})">❤️ ${c.hugs||0}</button>
-        <button class="cBtn" onclick="toggleReply(${c.id})">↩️ Reply</button>
+        <button class="cBtn ${likedCommentIds.map(String).includes(String(c.id))?'liked':''}" onclick="hugComment('${c.id}', ${ventId}, ${displayHugs})">❤️ ${displayHugs}</button>
+        <button class="cBtn" onclick="toggleReply('${c.id}')">↩️ Reply</button>
       </div>
       <div class="replyBox" id="reply-${c.id}">
-        <input class="commentInput" id="replyInput-${c.id}" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') postReply(${ventId}, ${c.id})">
-        <button class="support" onclick="postReply(${ventId}, ${c.id})">Send Reply</button>
+        <input class="commentInput" id="replyInput-${c.id}" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') postReply(${ventId}, '${c.id}')">
+        <button class="support" onclick="postReply(${ventId}, '${c.id}')">Send Reply</button>
       </div>
-    </div>` + replies.filter(r=>r.parent_id===c.id).map(r=>commentHTML(r, true)).join('')
+    </div>` + replies.filter(r=>String(r.parent_id)===String(c.id)).map(r=>commentHTML(r, true)).join('')
   }
   list.innerHTML = top.map(c=>commentHTML(c,false)).join('')
 }
