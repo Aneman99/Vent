@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vent - Let It Out, Gently</title>
 <meta name="description" content="Vent is a safe, anonymous space to let it out. No names. No judgement.">
-<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-6SKMDKJY58"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -21,9 +20,14 @@
   .head{max-width:980px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
   .logo{font-size:22px;font-weight:800;letter-spacing:-.5px}
   .logo span{color:#5a8a6a}
-  nav a{color:#5a6a60;text-decoration:none;font-size:14px;margin-left:18px;font-weight:600}
+  nav{display:flex;align-items:center;gap:18px}
+  nav a{color:#5a6a60;text-decoration:none;font-size:14px;font-weight:600}
+  .bellBtn{background:#eaf2ec;border:none;font-size:20px;border-radius:50%;width:38px;height:38px;cursor:pointer;position:relative}
+  .bellCount{display:none;position:absolute;top:-4px;right:-4px;background:#e63946;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:12px}
+  .notifBox{display:none;max-width:980px;margin:10px auto;background:#fff;border:1px solid #eef0ec;border-radius:16px;padding:16px}
+  .notifItem{padding:12px;border-bottom:1px solid #eee;font-size:14px;line-height:1.5}
   .wrap{max-width:980px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
-  @media(max-width:820px){.wrap{grid-template-columns:1fr}.side{display:none} nav a.hide-m{display:none}}
+  @media(max-width:820px){.wrap{grid-template-columns:1fr}.side{display:none}}
   .hero{grid-column:1/-1}
   .hero h1{font-size:32px;margin:6px 0 4px;letter-spacing:-.5px}
   .hero p{color:#6a7a70;margin:0}
@@ -36,19 +40,23 @@
   .moods button{background:#f6f7f4;border:2px solid transparent;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:600}
   .moods button.active{border-color:#5a8a6a;background:#eaf2ec}
   .postBtn{width:100%;background:#5a8a6a;border:none;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
-  .postBtn:hover{background:#4a7558}
   .vent{background:#fff;padding:18px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid #eef0ec;margin-bottom:14px}
   .meta{font-size:12px;color:#8a9a90;display:flex;justify-content:space-between}
   .anon{font-size:12px;color:#5a8a6a;font-weight:700}
   .vent p{font-size:16px;line-height:1.55;margin:10px 0}
-  .tag{display:inline-block;background:#eef3ee;color:#5a8a6a;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;margin-right:6px}
   .support{background:#f0f4f0;border:none;color:#1a2b22;padding:9px 15px;border-radius:20px;cursor:pointer;margin-top:10px;margin-right:6px;font-weight:600}
   .support.liked{background:#ffeef2;color:#c93a5e}
   .commentBox{display:none;margin-top:14px;border-top:1px solid #eee;padding-top:12px}
   .commentBox.open{display:block}
   .commentInput{width:100%;background:#f6f7f4;border:1px solid #e6e9e4;border-radius:10px;padding:11px;font-size:14px;outline:none}
   .comment{font-size:14px;background:#f6f7f4;padding:10px 12px;border-radius:12px;margin:6px 0;color:#333}
+  .comment.reply{margin-left:28px;background:#eef3ee;border-left:3px solid #5a8a6a}
   .comment small{color:#888;display:block;font-size:11px;margin-top:4px}
+  .cActions{margin-top:6px;display:flex;gap:6px}
+  .cBtn{background:#fff;border:1px solid #e6e9e4;padding:5px 10px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+  .cBtn.liked{background:#ffeef2;border-color:#ffb3c2;color:#c93a5e}
+  .replyBox{display:none;margin-top:8px}
+  .replyBox.open{display:block}
   .side .card{background:#fff;border:1px solid #eef0ec;border-radius:16px;padding:18px;margin-bottom:14px}
   .side h3{margin:0 0 8px;font-size:16px}
   .side p{font-size:14px;color:#6a7a70;line-height:1.5;margin:0}
@@ -59,13 +67,14 @@
 </style>
 </head>
 <body>
-<header><div class="head"><div class="logo">Vent<span>.</span></div><nav><a href="index.html">Home</a><a href="about.html">About</a></nav></div></header>
+<header><div class="head"><div class="logo">Vent<span>.</span></div><nav><a href="index.html">Home</a><a href="about.html">About</a><button class="bellBtn" onclick="toggleNotif()">🔔<span class="bellCount" id="bellCount">0</span></button></nav></div></header>
+<div class="notifBox" id="notifBox"></div>
 
 <div class="wrap">
   <div class="hero">
     <h1>Let it out, gently.</h1>
     <p>A safe, anonymous space to say what you really feel.</p>
-    <div class="tabs"><button class="active">For You</button><button>Recent</button><button>Following</button></div>
+    <div class="tabs"><button class="active" id="tabForYou" onclick="setTab('foryou')">For You</button><button id="tabRecent" onclick="setTab('recent')">Recent</button></div>
   </div>
 
   <div>
@@ -94,7 +103,7 @@
 </div>
 
 <footer>
-    <a href="index.html">Home</a> • <a href="about.html">About</a> • <a href="privacy.html">Privacy Policy</a> • <a href="about.html">Safety</a><br><br>
+  <a href="index.html">Home</a> • <a href="about.html">About</a> • <a href="privacy.html">Privacy Policy</a> • <a href="about.html">Safety</a><br><br>
   © 2026 Vent - A safe space to let it out.
 </footer>
 
@@ -105,7 +114,13 @@ let selectedMood = "😐 Meh"
 let vents = []
 let commentsCache = {}
 let openComments = new Set()
+let openReplies = new Set()
+let currentTab = 'foryou'
 let myVentIds = JSON.parse(localStorage.getItem('myVents') || '[]')
+let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
+let likedCommentIds = JSON.parse(localStorage.getItem('likedComments') || '[]')
+let lastSeen = JSON.parse(localStorage.getItem('lastSeen') || '{}')
+
 document.querySelectorAll('#moods button').forEach(btn=>{
   btn.onclick = ()=>{
     document.querySelectorAll('#moods button').forEach(b=>b.classList.remove('active'))
@@ -113,6 +128,12 @@ document.querySelectorAll('#moods button').forEach(btn=>{
     selectedMood = btn.dataset.mood
   }
 })
+window.setTab = function(tab){
+  currentTab = tab
+  document.getElementById('tabForYou').classList.toggle('active', tab==='foryou')
+  document.getElementById('tabRecent').classList.toggle('active', tab==='recent')
+  loadVents()
+}
 window.postVent = async function(){
   let text = document.getElementById('ventText').value.trim()
   if(!text) return alert("Write something first")
@@ -123,7 +144,6 @@ window.postVent = async function(){
   document.getElementById('ventText').value = ""
   loadVents()
 }
-let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
 window.hug = async function(id, currentHugs){
   let alreadyLiked = likedIds.includes(id)
   let newCount = alreadyLiked ? (currentHugs||0) - 1 : (currentHugs||0) + 1
@@ -133,6 +153,32 @@ window.hug = async function(id, currentHugs){
   await supabase.from('vents').update({ hugs: newCount }).eq('id', id)
   loadVents()
 }
+// COMMENT HUG / REACT
+window.hugComment = async function(commentId, ventId, currentHugs){
+  let already = likedCommentIds.includes(commentId)
+  let newCount = already ? (currentHugs||0)-1 : (currentHugs||0)+1
+  if(newCount<0) newCount=0
+  if(already) likedCommentIds = likedCommentIds.filter(x=>x!==commentId)
+  else likedCommentIds.push(commentId)
+  localStorage.setItem('likedComments', JSON.stringify(likedCommentIds))
+  await supabase.from('vent_comments').update({ hugs: newCount }).eq('id', commentId)
+  loadComments(ventId)
+}
+// REPLY TO COMMENT
+window.toggleReply = function(commentId){
+  let box = document.getElementById('reply-'+commentId)
+  if(!box) return
+  box.classList.toggle('open')
+}
+window.postReply = async function(ventId, parentId){
+  let input = document.getElementById('replyInput-'+parentId)
+  let text = input.value.trim()
+  if(!text) return
+  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: parentId }])
+  if(error){ alert("Error: " + error.message + " - Did you run the SQL to add parent_id?"); return }
+  input.value = ""
+  loadComments(ventId)
+}
 window.toggleComments = async function(id){
   let box = document.getElementById('comments-'+id)
   box.classList.toggle('open')
@@ -141,31 +187,99 @@ window.toggleComments = async function(id){
 window.loadComments = async function(ventId){
   const { data } = await supabase.from('vent_comments').select('*').eq('vent_id', ventId).order('created_at',{ascending:true})
   commentsCache[ventId] = data || []
-  let list = document.getElementById('commentList-'+ventId)
-  if(list) list.innerHTML = (data||[]).map(c=>`<div class="comment">${c.text.replace(/</g,'&lt;')}<small>${new Date(c.created_at).toLocaleString()}</small></div>`).join('') || "<p style='color:#888;font-size:13px'>No comments yet. Be kind.</p>"
+  renderComments(ventId)
   let btn = document.getElementById('commentBtn-'+ventId)
   if(btn) btn.innerText = `💬 Comments (${(data||[]).length})`
+  updateBell()
 }
+function renderComments(ventId){
+  let list = document.getElementById('commentList-'+ventId)
+  if(!list) return
+  let data = commentsCache[ventId] || []
+  if(data.length===0){ list.innerHTML = "<p style='color:#888;font-size:13px'>No comments yet. Be kind.</p>"; return }
+  let top = data.filter(c=>!c.parent_id)
+  let replies = data.filter(c=>c.parent_id)
+  function commentHTML(c, isReply){
+    return `<div class="comment ${isReply?'reply':''}">${isReply?'↩️ ':''}${escapeHtml(c.text)}
+      <small>${new Date(c.created_at).toLocaleString()}</small>
+      <div class="cActions">
+        <button class="cBtn ${likedCommentIds.includes(c.id)?'liked':''}" onclick="hugComment(${c.id}, ${ventId}, ${c.hugs||0})">❤️ ${c.hugs||0}</button>
+        <button class="cBtn" onclick="toggleReply(${c.id})">↩️ Reply</button>
+      </div>
+      <div class="replyBox" id="reply-${c.id}">
+        <input class="commentInput" id="replyInput-${c.id}" placeholder="Write a reply..." onkeydown="if(event.key==='Enter') postReply(${ventId}, ${c.id})">
+        <button class="support" onclick="postReply(${ventId}, ${c.id})">Send Reply</button>
+      </div>
+    </div>` + replies.filter(r=>r.parent_id===c.id).map(r=>commentHTML(r, true)).join('')
+  }
+  list.innerHTML = top.map(c=>commentHTML(c,false)).join('')
+}
+function escapeHtml(s){ return (s||'').replace(/</g,'&lt;') }
 window.postComment = async function(ventId){
   let input = document.getElementById('commentInput-'+ventId)
   let text = input.value.trim()
   if(!text) return
-  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text }])
+  const { error } = await supabase.from('vent_comments').insert([{ vent_id: ventId, text, parent_id: null }])
   if(error){ alert("Error: " + error.message); return }
   input.value = ""
   loadComments(ventId)
+}
+// NOTIFICATIONS - BELL
+window.toggleNotif = function(){
+  let box = document.getElementById('notifBox')
+  box.style.display = box.style.display==='block' ? 'none':'block'
+  if(box.style.display==='block') showNotifs()
+}
+function showNotifs(){
+  let box = document.getElementById('notifBox')
+  let my = vents.filter(v=>myVentIds.includes(v.id))
+  if(my.length===0){ box.innerHTML = "<p style='color:#888'>No vents from you yet. Post one and we'll tell you when someone hugs or replies.</p>"; return }
+  let html = "<h3 style='margin:0 0 8px'>Notifications</h3>"
+  let any=false
+  my.forEach(v=>{
+    let seen = lastSeen[v.id] || {hugs:0, comments:0}
+    let cCount = (commentsCache[v.id]||[]).length
+    let newHugs = (v.hugs||0)-(seen.hugs||0)
+    let newComments = cCount-(seen.comments||0)
+    if(newHugs>0){ any=true; html += `<div class="notifItem">❤️ Your vent got <b>${newHugs} new hug${newHugs>1?'s':''}</b><br><small style='color:#888'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
+    if(newComments>0){ any=true; html += `<div class="notifItem">💬 Someone <b>replied</b> to your vent (${newComments} new)<br><small style='color:#888'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
+  })
+  if(!any) html += "<p style='color:#888'>No new hugs or replies yet. We'll let you know here.</p>"
+  html += "<button onclick='markRead()' style='margin-top:10px;background:#1a2b22;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700'>Mark all read</button>"
+  box.innerHTML = html
+}
+window.markRead = function(){
+  vents.forEach(v=>{
+    if(myVentIds.includes(v.id)) lastSeen[v.id] = {hugs: v.hugs||0, comments: (commentsCache[v.id]||[]).length}
+  })
+  localStorage.setItem('lastSeen', JSON.stringify(lastSeen))
+  document.getElementById('bellCount').style.display='none'
+  showNotifs()
+}
+function updateBell(){
+  let total=0
+  vents.forEach(v=>{
+    if(myVentIds.includes(v.id)){
+      let seen = lastSeen[v.id] || {hugs:0, comments:0}
+      let cCount = (commentsCache[v.id]||[]).length
+      total += Math.max(0,(v.hugs||0)-(seen.hugs||0)) + Math.max(0,cCount-(seen.comments||0))
+    }
+  })
+  let badge = document.getElementById('bellCount')
+  if(badge){ badge.innerText=total; badge.style.display = total>0?'block':'none' }
 }
 async function loadVents(){
   const { data, error } = await supabase.from('vents').select('*').order('created_at', {ascending:false})
   if(error){ document.getElementById('status').innerText = "Error: " + error.message; return }
   vents = data || []
+  if(currentTab==='recent') vents = [...vents].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
   document.getElementById('status').innerText = vents.length + " vents - live for everyone"
   let wall = document.getElementById('wall')
   if(vents.length===0){ wall.innerHTML = "<p style='text-align:center;color:#888'>No vents yet. Be the first to let it out.</p>"; return }
   wall.innerHTML = vents.map(v=>`
     <div class="vent">
       <div class="meta"><span class="anon">Anonymous • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
-      <p>${v.text.replace(/</g,'&lt;')}</p>
+      <p>${escapeHtml(v.text)}</p>
       <button class="support ${likedIds.includes(v.id)?'liked':''}" onclick="hug(${v.id}, ${v.hugs||0})">❤️ Send Hug (${v.hugs||0})</button>
       <button class="support" id="commentBtn-${v.id}" onclick="toggleComments(${v.id})">💬 Comments</button>
       <div class="commentBox ${openComments.has(v.id)?'open':''}" id="comments-${v.id}">
