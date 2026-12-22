@@ -16,55 +16,66 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7564367504841785" crossorigin="anonymous"></script>
 <style>
   *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Arial}
-  body{background:#f6f7f4;color:#1a2b22;margin:0;padding:0}
-  header{background:#fff;border-bottom:1px solid #e6e9e4;position:sticky;top:0;z-index:10}
+  body{background:#0F1F1A;color:#F5EFE6;margin:0;padding:0}
+  header{background:rgba(15,31,26,.92);border-bottom:1px solid #2E4A3E;position:sticky;top:0;z-index:10;backdrop-filter:blur(12px)}
   .head{max-width:980px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
-  .logo{font-size:22px;font-weight:800;letter-spacing:-.5px}
-  .logo span{color:#5a8a6a}
+  .logo{font-size:22px;font-weight:800;letter-spacing:-.5px;color:#F5EFE6}
+  .logo span{color:#7ED491}
   nav{display:flex;align-items:center;gap:18px}
-  nav a{color:#5a6a60;text-decoration:none;font-size:14px;font-weight:600}
-  .bellBtn{background:#eaf2ec;border:none;font-size:20px;border-radius:50%;width:38px;height:38px;cursor:pointer;position:relative}
+  nav a{color:#A8B8AE;text-decoration:none;font-size:14px;font-weight:600}
+  .bellBtn{background:#2E4A3E;border:1px solid #2E4A3E;color:#F5EFE6;font-size:20px;border-radius:50%;width:38px;height:38px;cursor:pointer;position:relative}
   .bellCount{display:none;position:absolute;top:-4px;right:-4px;background:#e63946;color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:12px}
-  .notifBox{display:none;max-width:980px;margin:10px auto;background:#fff;border:1px solid #eef0ec;border-radius:16px;padding:16px}
-  .notifItem{padding:12px;border-bottom:1px solid #eee;font-size:14px;line-height:1.5}
+  .notifBox{display:none;max-width:980px;margin:10px auto;background:#1E332B;border:1px solid #2E4A3E;border-radius:16px;padding:16px;color:#F5EFE6}
+  .notifItem{padding:12px;border-bottom:1px solid #2E4A3E;font-size:14px;line-height:1.5}
   .wrap{max-width:980px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 300px;gap:20px;align-items:start}
   @media(max-width:820px){.wrap{grid-template-columns:1fr}.side{display:none}}
   .hero{grid-column:1/-1}
-  .hero h1{font-size:32px;margin:6px 0 4px;letter-spacing:-.5px}
-  .hero p{color:#6a7a70;margin:0}
+  .hero h1{font-size:38px;margin:6px 0 4px;letter-spacing:-.5px;line-height:1.05;color:#F5EFE6}
+  .hero h1 em{font-style:normal;color:#7ED491}
+  .hero p{color:#A8B8AE;margin:0}
+  .pill{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(168,195,160,.14);border:1px solid #2E4A3E;padding:8px 14px;border-radius:100px;font-size:13px;font-weight:600;color:#A8C3A0}
+  .pill i{width:8px;height:8px;background:#4ADE80;border-radius:50%;display:inline-block}
+  .breathe-box{background:#1E332B;border:1px solid #2E4A3E;border-radius:24px;padding:22px 20px;margin:18px 0 0;text-align:center}
+  .circle{width:108px;height:108px;margin:0 auto 12px;border-radius:50%;background:radial-gradient(circle at 35% 35%, #6EC98A, #2E7D4F 70%);box-shadow:0 0 50px rgba(126,212,145,.45);animation:breathe 8s ease-in-out infinite;display:grid;place-items:center;font-weight:700;color:#0F1F1A;font-size:14px}
+  @keyframes breathe{0%,100%{transform:scale(.82)}50%{transform:scale(1.15)}}
+  #breatheText{font-size:19px;font-weight:700}
+  #breatheSub{color:#A8B8AE;font-size:13px;margin-top:4px}
   .tabs{display:flex;gap:8px;margin:18px 0 0}
-  .tabs button{background:#fff;border:1px solid #e6e9e4;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600}
-  .tabs button.active{background:#1a2b22;color:#fff;border-color:#1a2b22}
-  .box{background:#fff;padding:18px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid #eef0ec}
-  textarea{width:100%;height:100px;background:#f6f7f4;border:1px solid #e6e9e4;border-radius:12px;padding:12px;font-size:16px;resize:none;outline:none;color:#1a2b22}
+  .tabs button{background:transparent;border:1px solid #2E4A3E;color:#F5EFE6;padding:8px 16px;border-radius:20px;cursor:pointer;font-weight:600}
+  .tabs button.active{background:#F5EFE6;color:#0F1F1A;border-color:#F5EFE6}
+  .box{background:#1E332B;padding:18px;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.3);border:1px solid #2E4A3E}
+  textarea{width:100%;height:100px;background:#162A22;border:1px solid #2E4A3E;border-radius:12px;padding:12px;font-size:16px;resize:none;outline:none;color:#F5EFE6}
+  textarea::placeholder{color:#7A8E82}
   .moods{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-  .moods button{background:#f6f7f4;border:2px solid transparent;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:600}
-  .moods button.active{border-color:#5a8a6a;background:#eaf2ec}
-  .postBtn{width:100%;background:#5a8a6a;border:none;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
-  .vent{background:#fff;padding:18px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid #eef0ec;margin-bottom:14px}
-  .meta{font-size:12px;color:#8a9a90;display:flex;justify-content:space-between}
-  .anon{font-size:12px;color:#5a8a6a;font-weight:700}
-  .vent p{font-size:16px;line-height:1.55;margin:10px 0}
-  .support{background:#f0f4f0;border:none;color:#1a2b22;padding:9px 15px;border-radius:20px;cursor:pointer;margin-top:10px;margin-right:6px;font-weight:600}
-  .support.liked{background:#ffeef2;color:#c93a5e}
-  .commentBox{display:none;margin-top:14px;border-top:1px solid #eee;padding-top:12px}
+  .moods button{background:#2A4538;border:2px solid transparent;padding:8px 14px;border-radius:20px;cursor:pointer;font-weight:600;color:#F5EFE6}
+  .moods button.active{border-color:#7ED491;background:#2E4A3E}
+  .postBtn{width:100%;background:#3A6B4F;border:none;color:#fff;padding:14px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer}
+  .postBtn:hover{background:#4A7D5E}
+  .vent{background:#1E332B;padding:18px;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.2);border:1px solid #2E4A3E;margin-bottom:14px}
+  .meta{font-size:12px;color:#7A8E82;display:flex;justify-content:space-between}
+  .anon{font-size:12px;color:#7ED491;font-weight:700}
+  .vent p{font-size:16px;line-height:1.55;margin:10px 0;color:#EDE8E0}
+  .support{background:#2A4538;border:1px solid #2E4A3E;color:#F5EFE6;padding:9px 15px;border-radius:20px;cursor:pointer;margin-top:10px;margin-right:6px;font-weight:600}
+  .support.liked{background:#3D2A2A;color:#FFC2C2;border-color:#FF9A9A}
+  .commentBox{display:none;margin-top:14px;border-top:1px solid #2E4A3E;padding-top:12px}
   .commentBox.open{display:block}
-  .commentInput{width:100%;background:#f6f7f4;border:1px solid #e6e9e4;border-radius:10px;padding:11px;font-size:14px;outline:none}
-  .comment{font-size:14px;background:#f6f7f4;padding:10px 12px;border-radius:12px;margin:6px 0;color:#333}
-  .comment.reply{margin-left:28px;background:#eef3ee;border-left:3px solid #5a8a6a}
-  .comment small{color:#888;display:block;font-size:11px;margin-top:4px}
+  .commentInput{width:100%;background:#162A22;border:1px solid #2E4A3E;border-radius:10px;padding:11px;font-size:14px;outline:none;color:#F5EFE6}
+  .commentInput::placeholder{color:#7A8E82}
+  .comment{font-size:14px;background:#162A22;padding:10px 12px;border-radius:12px;margin:6px 0;color:#EDE8E0}
+  .comment.reply{margin-left:28px;background:#233D33;border-left:3px solid #7ED491}
+  .comment small{color:#7A8E82;display:block;font-size:11px;margin-top:4px}
   .cActions{margin-top:6px;display:flex;gap:6px}
-  .cBtn{background:#fff;border:1px solid #e6e9e4;padding:5px 10px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
-  .cBtn.liked{background:#ffeef2;border-color:#ffb3c2;color:#c93a5e}
+  .cBtn{background:#2A4538;border:1px solid #2E4A3E;color:#F5EFE6;padding:5px 10px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:600}
+  .cBtn.liked{background:#3D2A2A;border-color:#FF9A9A;color:#FFC2C2}
   .replyBox{display:none;margin-top:8px}
   .replyBox.open{display:block}
-  .side .card{background:#fff;border:1px solid #eef0ec;border-radius:16px;padding:18px;margin-bottom:14px}
-  .side h3{margin:0 0 8px;font-size:16px}
-  .side p{font-size:14px;color:#6a7a70;line-height:1.5;margin:0}
-  .supportBox{background:#1a2b22!important;color:#fff}
-  .supportBox p{color:#cbd8d0}
-  footer{max-width:980px;margin:10px auto 30px;padding:0 20px;text-align:center;color:#8a9a90;font-size:13px}
-  footer a{color:#8a9a90;text-decoration:none;margin:0 8px}
+  .side .card{background:#1E332B;border:1px solid #2E4A3E;border-radius:16px;padding:18px;margin-bottom:14px}
+  .side h3{margin:0 0 8px;font-size:16px;color:#F5EFE6}
+  .side p{font-size:14px;color:#A8B8AE;line-height:1.5;margin:0}
+  .supportBox{background:#162A22!important;color:#fff}
+  .supportBox p{color:#A8B8AE}
+  footer{max-width:980px;margin:10px auto 30px;padding:0 20px;text-align:center;color:#6B7A72;font-size:13px}
+  footer a{color:#6B7A72;text-decoration:none;margin:0 8px}
 </style>
 </head>
 <body>
@@ -73,8 +84,14 @@
 
 <div class="wrap">
   <div class="hero">
-    <h1>Let it out, gently.</h1>
-    <p>A safe, anonymous space to say what you really feel.</p>
+    <h1>Let it out.<br><em>No name.</em><br>No judgment.</h1>
+    <p>A safe, anonymous space to say what you really feel. Yours at 2am when no one else is awake.</p>
+    <div class="pill"><i></i> 100% Anonymous • No account needed • You're safe here</div>
+    <div class="breathe-box">
+      <div class="circle" id="circle">Breathe</div>
+      <div id="breatheText">Breathe in...</div>
+      <div id="breatheSub">In 4 • Hold 4 • Out 6 — follow the circle</div>
+    </div>
     <div class="tabs"><button class="active" id="tabForYou" onclick="setTab('foryou')">For You</button><button id="tabRecent" onclick="setTab('recent')">Recent</button></div>
   </div>
 
@@ -90,7 +107,7 @@
         <button data-mood="😐 Meh">😐 Meh</button>
       </div>
       <button class="postBtn" onclick="postVent()">Post Anonymously</button>
-      <p id="status" style="font-size:12px;color:#888;text-align:center">Connecting...</p>
+      <p id="status" style="font-size:12px;color:#A8B8AE;text-align:center">Connecting...</p>
     </div>
     <div id="wall" style="margin-top:16px"></div>
   </div>
@@ -221,12 +238,12 @@ function renderComments(ventId){
   let list = document.getElementById('commentList-'+ventId)
   if(!list) return
   let data = commentsCache[ventId] || []
-  if(data.length===0){ list.innerHTML = "<p style='color:#888;font-size:13px'>No comments yet. Be kind.</p>"; return }
+  if(data.length===0){ list.innerHTML = "<p style='color:#A8B8AE;font-size:13px'>No comments yet. Be kind.</p>"; return }
   let top = data.filter(c=>!c.parent_id)
   let replies = data.filter(c=>c.parent_id)
   function commentHTML(c, isReply){
     let displayHugs = (commentHugCounts[String(c.id)] !== undefined) ? commentHugCounts[String(c.id)] : (c.hugs||0)
-    return `<div class="comment ${isReply?'reply':''}"><div class="anon" style="font-size:12px;color:#5a8a6a;font-weight:700">${escapeHtml(c.anon_name || 'Anonymous')}</div>${isReply?'↩️ ':''}${escapeHtml(c.text)}
+    return `<div class="comment ${isReply?'reply':''}"><div class="anon" style="font-size:12px;color:#7ED491;font-weight:700">${escapeHtml(c.anon_name || 'Anonymous')}</div>${isReply?'↩️ ':''}${escapeHtml(c.text)}
       <small>${new Date(c.created_at).toLocaleString()}</small>
       <div class="cActions">
         <button class="cBtn ${likedCommentIds.map(String).includes(String(c.id))?'liked':''}" onclick="hugComment('${c.id}', ${ventId}, ${displayHugs})">❤️ ${displayHugs}</button>
@@ -260,7 +277,7 @@ window.toggleNotif = function(){
 function showNotifs(){
   let box = document.getElementById('notifBox')
   let my = vents.filter(v=>myVentIds.includes(v.id))
-  if(my.length===0){ box.innerHTML = "<p style='color:#888'>No vents from you yet. Post one and we'll tell you when someone hugs or replies.</p>"; return }
+  if(my.length===0){ box.innerHTML = "<p style='color:#A8B8AE'>No vents from you yet. Post one and we'll tell you when someone hugs or replies.</p>"; return }
   let html = "<h3 style='margin:0 0 8px'>Notifications</h3>"
   let any=false
   my.forEach(v=>{
@@ -268,11 +285,11 @@ function showNotifs(){
     let cCount = (commentsCache[v.id]||[]).length
     let newHugs = (v.hugs||0)-(seen.hugs||0)
     let newComments = cCount-(seen.comments||0)
-    if(newHugs>0){ any=true; html += `<div class="notifItem">❤️ Your vent got <b>${newHugs} new hug${newHugs>1?'s':''}</b><br><small style='color:#888'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
-    if(newComments>0){ any=true; html += `<div class="notifItem">💬 Someone <b>replied</b> to your vent (${newComments} new)<br><small style='color:#888'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
+    if(newHugs>0){ any=true; html += `<div class="notifItem">❤️ Your vent got <b>${newHugs} new hug${newHugs>1?'s':''}</b><br><small style='color:#A8B8AE'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
+    if(newComments>0){ any=true; html += `<div class="notifItem">💬 Someone <b>replied</b> to your vent (${newComments} new)<br><small style='color:#A8B8AE'>${escapeHtml(v.text.slice(0,60))}...</small></div>` }
   })
-  if(!any) html += "<p style='color:#888'>No new hugs or replies yet. We'll let you know here.</p>"
-  html += "<button onclick='markRead()' style='margin-top:10px;background:#1a2b22;color:#fff;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700'>Mark all read</button>"
+  if(!any) html += "<p style='color:#A8B8AE'>No new hugs or replies yet. We'll let you know here.</p>"
+  html += "<button onclick='markRead()' style='margin-top:10px;background:#F5EFE6;color:#0F1F1A;border:none;padding:9px 16px;border-radius:20px;cursor:pointer;font-weight:700'>Mark all read</button>"
   box.innerHTML = html
 }
 window.markRead = function(){
@@ -302,7 +319,7 @@ async function loadVents(){
   if(currentTab==='recent') vents = [...vents].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at))
   document.getElementById('status').innerText = vents.length + " vents - live for everyone"
   let wall = document.getElementById('wall')
-  if(vents.length===0){ wall.innerHTML = "<p style='text-align:center;color:#888'>No vents yet. Be the first to let it out.</p>"; return }
+  if(vents.length===0){ wall.innerHTML = "<p style='text-align:center;color:#A8B8AE'>No vents yet. Be the first to let it out.</p>"; return }
   wall.innerHTML = vents.map(v=>`
     <div class="vent">
       <div class="meta"><span class="anon">${escapeHtml(v.anon_name || 'Anonymous')} • ${v.mood}</span><span>${new Date(v.created_at).toLocaleString()}</span></div>
@@ -320,6 +337,10 @@ async function loadVents(){
 }
 loadVents()
 setInterval(loadVents, 15000)
+// Breathing text only - no Supabase
+const bTexts=['Breathe in...','Hold...','Breathe out...'];
+let bTi=0;
+setInterval(()=>{let el=document.getElementById('breatheText'); if(el){bTi=(bTi+1)%3; el.textContent=bTexts[bTi];}},2660);
 </script>
 </body>
 </html>
