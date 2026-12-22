@@ -138,7 +138,6 @@ let myVentIds = JSON.parse(localStorage.getItem('myVents') || '[]')
 let likedIds = JSON.parse(localStorage.getItem('likedVents') || '[]')
 let likedCommentIds = JSON.parse(localStorage.getItem('likedComments') || '[]')
 let lastSeen = JSON.parse(localStorage.getItem('lastSeen') || '{}')
-let commentHugCounts = JSON.parse(localStorage.getItem('commentHugCounts') || '{}')
 
 // --- ANONYMOUS NUMBER: SAME PERSON = SAME NUMBER ---
 let myAnonName = localStorage.getItem('myAnonName') || ''
@@ -189,20 +188,16 @@ window.hug = async function(id, currentHugs){
   await supabase.from('vents').update({ hugs: newCount }).eq('id', id)
   loadVents()
 }
-// COMMENT HUG / REACT - FIXED ONLY
+// COMMENT HUG - FIXED: now uses Supabase count only, everyone sees same number
 window.hugComment = async function(commentId, ventId, currentHugs){
   commentId = String(commentId)
   let already = likedCommentIds.map(String).includes(commentId)
-  let base = (commentHugCounts[commentId] !== undefined) ? commentHugCounts[commentId] : (currentHugs||0)
-  let newCount = already ? base - 1 : base + 1
+  let newCount = already ? (currentHugs||0) - 1 : (currentHugs||0) + 1
   if(newCount<0) newCount=0
   if(already) likedCommentIds = likedCommentIds.filter(x=>String(x)!==commentId)
   else likedCommentIds.push(commentId)
   localStorage.setItem('likedComments', JSON.stringify(likedCommentIds))
-  commentHugCounts[commentId] = newCount
-  localStorage.setItem('commentHugCounts', JSON.stringify(commentHugCounts))
-  // Try to save to Supabase, but don't fail if column is missing - local count still works
-  try{ await supabase.from('vent_comments').update({ hugs: newCount }).eq('id', commentId) }catch(e){}
+  await supabase.from('vent_comments').update({ hugs: newCount }).eq('id', commentId)
   loadComments(ventId)
 }
 // REPLY TO COMMENT
@@ -242,7 +237,7 @@ function renderComments(ventId){
   let top = data.filter(c=>!c.parent_id)
   let replies = data.filter(c=>c.parent_id)
   function commentHTML(c, isReply){
-    let displayHugs = (commentHugCounts[String(c.id)] !== undefined) ? commentHugCounts[String(c.id)] : (c.hugs||0)
+    let displayHugs = c.hugs || 0
     return `<div class="comment ${isReply?'reply':''}"><div class="anon" style="font-size:12px;color:#7ED491;font-weight:700">${escapeHtml(c.anon_name || 'Anonymous')}</div>${isReply?'↩️ ':''}${escapeHtml(c.text)}
       <small>${new Date(c.created_at).toLocaleString()}</small>
       <div class="cActions">
@@ -336,7 +331,10 @@ async function loadVents(){
   for(let v of vents) loadComments(v.id)
 }
 loadVents()
-setInterval(loadVents, 15000)
+supabase.channel('vent-live')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'vents' }, () => loadVents())
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'vent_comments' }, () => loadVents())
+  .subscribe()
 // Breathing text only - no Supabase
 const bTexts=['Breathe in...','Hold...','Breathe out...'];
 let bTi=0;
